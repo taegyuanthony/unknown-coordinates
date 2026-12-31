@@ -49,7 +49,7 @@ const BIZ=[ // 건물 위치(x,z) 크기(w,d) 층수, 발판 위치
 {id:'vend',name:'자판기',price:150,inc:6,x:-20,z:9,w:5,d:1.2,pad:[-12,9]},
 {id:'wash',name:'세차장',price:400,inc:15,x:19,z:15,w:9,d:8,pad:[11,15]},
 {id:'armory',name:'무기고',price:600,inc:5,x:-19,z:-1,w:9,d:8,pad:[-11,-1],note:'산탄총·소총 해금'},
-{id:'garage',name:'차고',price:1000,inc:10,x:19,z:1,w:10,d:9,pad:[10.5,1],note:'픽업·스포츠카 해금'},
+{id:'garage',name:'차고',price:1000,inc:10,x:19,z:1,w:10,d:9,pad:[10.5,1],note:'세단 즉시 지급'},
 {id:'diner',name:'식당',price:2000,inc:45,x:-18,z:-16,w:12,d:11,pad:[-9,-9]},
 {id:'sign',name:'대형 광고판',price:4000,inc:0,x:0,z:-7,w:9,d:1,pad:[0,-2],note:'전체 수익 2배'},
 {id:'office',name:'사무실 빌딩',price:8000,inc:140,x:18,z:-17,w:13,d:13,fl:7,pad:[9,-9]},
