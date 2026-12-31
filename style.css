@@ -47,3 +47,6 @@ body.touch #map{width:110px;height:110px;top:76px;bottom:auto}body.touch #status
 @media(max-height:520px){.copy{max-width:46vw}.copy dl{display:none}h1{font-size:48px}.copy p{font-size:16px;margin:10px 0 14px}}
 @media(max-width:700px){#title{align-items:flex-end}.copy p{font-size:16px;margin:10px 0 14px}.copy dl{display:none}#money{font-size:28px}#place b{font-size:16px}#wanted{top:80px;width:180px}#stars{font-size:22px}}
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .22s}
+#bar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch}
+#bar span{background:#000a;border-radius:4px;padding:6px 10px;font-size:14px;font-weight:600;white-space:nowrap;display:grid;text-align:center}#bar small{font-size:13px;font-weight:400;color:var(--cash)}#bar .no{opacity:.55}#bar .on{background:var(--ink);color:#1b0f0c;text-shadow:none}#bar .buy{background:var(--red);color:#1b0703;text-shadow:none}#bar .buy small{color:inherit}
+@media(max-width:1000px){#bar .no{display:none}}body.touch #bar{display:none}

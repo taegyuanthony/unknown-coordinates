@@ -36,21 +36,22 @@ const WEAPONS=[
 {id:'bat',name:'야구방망이',price:50,kind:'bat',dmg:60,rate:.65,range:2.3,desc:'가까운 상대를 두 번이면 눕힌다.'},
 {id:'pistol',name:'권총',price:200,kind:'short',dmg:36,rate:.24,range:90,mag:12,spread:.012,desc:'12발. 정확하고 다루기 쉽다.'},
 {id:'smg',name:'기관단총',price:900,kind:'short',auto:1,dmg:20,rate:.075,range:80,mag:32,spread:.032,desc:'32발 연사. 가까운 거리에 강하다.'},
-{id:'shotgun',name:'산탄총',price:1500,kind:'long',dmg:18,pellets:8,rate:.85,range:35,mag:6,spread:.06,need:'armory',desc:'8갈래 산탄. 무기고가 필요하다.'},
-{id:'rifle',name:'돌격소총',price:3500,kind:'long',auto:1,dmg:42,rate:.105,range:160,mag:30,spread:.012,need:'armory',desc:'30발 연사, 먼 거리도 정확. 무기고가 필요하다.'}];
+{id:'shotgun',name:'산탄총',price:1500,kind:'long',dmg:18,pellets:8,rate:.85,range:35,mag:6,spread:.06,desc:'8갈래 산탄. 가까울수록 강하다.'},
+{id:'rifle',name:'돌격소총',price:3500,kind:'long',auto:1,dmg:42,rate:.105,range:160,mag:30,spread:.012,desc:'30발 연사, 먼 거리도 정확하다.'}];
 const CARS={
 mini:{name:'모래알 소형차',price:500,max:27,acc:9,L:3.7,W:1.66,H:1.5,hood:.8,trunk:.25,desc:'시속 97km. 작아서 골목에 잘 들어간다.'},
 sedan:{name:'한결 세단',price:1500,max:38,acc:12,L:4.7,W:1.84,H:1.42,hood:1.25,trunk:.85,desc:'시속 137km. 균형 잡힌 도망용 차.'},
-truck:{name:'들소 픽업',price:3500,max:34,acc:13,L:5.4,W:2.02,H:1.85,hood:1.35,trunk:1.9,desc:'시속 122km. 무겁고 튼튼하다. 차고가 필요하다.',need:'garage'},
-sport:{name:'질풍 스포츠카',price:9000,max:62,acc:22,L:4.5,W:1.95,H:1.16,hood:1.45,trunk:.55,desc:'시속 223km. 경찰차보다 훨씬 빠르다. 차고가 필요하다.',need:'garage'},
+truck:{name:'들소 픽업',price:3500,max:34,acc:13,L:5.4,W:2.02,H:1.85,hood:1.35,trunk:1.9,desc:'시속 122km. 무겁고 튼튼하다. ',},
+sport:{name:'질풍 스포츠카',price:9000,max:62,acc:22,L:4.5,W:1.95,H:1.16,hood:1.45,trunk:.55,desc:'시속 223km. 경찰차보다 훨씬 빠르다. ',},
 police:{name:'경찰차',max:41,acc:14,L:4.8,W:1.88,H:1.46,hood:1.25,trunk:.85}};
 const BIZ=[ // 건물 위치(x,z) 크기(w,d) 층수, 발판 위치
 {id:'stall',name:'길거리 노점',price:50,inc:3,x:-19,z:17,w:5,d:3,pad:[-12,17]},
 {id:'vend',name:'자판기',price:150,inc:6,x:-20,z:9,w:5,d:1.2,pad:[-12,9]},
 {id:'wash',name:'세차장',price:400,inc:15,x:19,z:15,w:9,d:8,pad:[11,15]},
-{id:'armory',name:'무기고',price:600,inc:5,x:-19,z:-1,w:9,d:8,pad:[-11,-1],note:'산탄총·소총 해금'},
-{id:'garage',name:'차고',price:1000,inc:10,x:19,z:1,w:10,d:9,pad:[10.5,1],note:'세단 즉시 지급'},
+{id:'armory',name:'무기고',price:600,inc:5,x:-19,z:-1,w:9,d:8,pad:[-11,-1],note:'총 20% 할인'},
+{id:'garage',name:'차고',price:1000,inc:10,x:19,z:1,w:10,d:9,pad:[10.5,1],note:'세단 지급, 차 20% 할인'},
 {id:'diner',name:'식당',price:2000,inc:45,x:-18,z:-16,w:12,d:11,pad:[-9,-9]},
 {id:'sign',name:'대형 광고판',price:4000,inc:0,x:0,z:-7,w:9,d:1,pad:[0,-2],note:'전체 수익 2배'},
 {id:'office',name:'사무실 빌딩',price:8000,inc:140,x:18,z:-17,w:13,d:13,fl:7,pad:[9,-9]},
 {id:'hotel',name:'호텔',price:25000,inc:500,x:0,z:-19,w:15,d:12,fl:14,pad:[0,-11]}];
+const ITEMS={med:{name:'구급상자',price:60,desc:'H를 누르면 체력 60 회복.'},armor:{name:'방탄조끼',price:250,desc:'입으면 피해의 70%를 막는다. 100만큼 버틴다.'}};

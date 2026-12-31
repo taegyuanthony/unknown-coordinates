@@ -9,7 +9,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);if(composer){co
 addEventListener('resize',resize);
 
 /* ---------- 저장 ---------- */
-const SAVE='unknown-coordinates-1',fresh=()=>({money:100,weapons:['fist'],cars:[],biz:[],kills:0,bank:0});
+const SAVE='unknown-coordinates-1',fresh=()=>({money:300,med:1,armor:0,weapons:['fist'],cars:[],biz:[],kills:0,bank:0});
 let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 
@@ -45,7 +45,7 @@ function flyTo(i){if(mode!='title'||!ready)return;audio();const s=SPOTS[i],A0=(s
 const rc=new T.Raycaster();
 $('view').addEventListener('click',e=>{if(mode!='title')return;rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),gcam);const h=rc.intersectObject(globe.children[0])[0];if(!h)return;let b=0,bd=9;dots.forEach((d,i)=>{const q=d.getWorldPosition(V()).distanceTo(h.point);if(q<bd){bd=q;b=i}});lockTry();flyTo(b)});
 $('goRandom').onclick=()=>{lockTry();flyTo(Math.random()*SPOTS.length|0)};
-$('wipe').onclick=()=>{S=fresh();save();$('pick').textContent='저장 기록을 지웠습니다. 100달러로 새로 시작합니다.'};
+$('wipe').onclick=()=>{S=fresh();save();$('pick').textContent='저장 기록을 지웠습니다. 300달러로 새로 시작합니다.'};
 
 /* ---------- 월드 상태 ---------- */
 const crowd=new Crowd(scene),hemi=new T.HemisphereLight('#fff','#777',1),sun=new T.DirectionalLight('#fff',3),spot=new T.SpotLight('#fff1d6',0,60,.55,.6,1.2),flash=new T.PointLight('#ffc36b',0,14,1.6);
@@ -61,16 +61,16 @@ function startWorld(i){
   const pm=new T.PMREMGenerator(renderer),es=new T.Scene(),sc2=W.sky.clone();sc2.material=W.sky.material.clone();sc2.material.color.multiplyScalar(1.25);es.add(sc2);if(env)env.dispose();env=pm.fromScene(es,0,.1,1400).texture;scene.environment=env;pm.dispose();
   P=makePerson('player',0,21);P.yaw=yaw=Math.PI;pitch=-.12;P.hp=100;people.push(P);dead=false;
   for(let k=0;k<30;k++)spawnPed(true);for(let k=0;k<16;k++)spawnTraffic(true);
-  S.biz.forEach(id=>buildBiz(BIZ.find(b=>b.id==id)));if(S.biz.includes('garage'))parkGarage();makePads();calcIncome();
+  S.biz.forEach(id=>buildBiz(BIZ.find(b=>b.id==id)));if(S.biz.includes('garage'))parkGarage();makePads();calcIncome();stock();
   $('placeName').textContent=`${SPOTS[i][0]}, ${SPOTS[i][1]}`;const f=(v,a,b)=>Math.abs(v).toFixed(2)+'° '+(v>=0?a:b);
-  $('placeCoord').textContent=`${f(W.spot[2],'N','S')}  ${f(W.spot[3],'E','W')}, 현지 ${String(W.hour|0).padStart(2,'0')}:${String(W.hour%1*60|0).padStart(2,'0')}`;
-  $('hud').hidden=false;$('title').hidden=true;if(isTouch)$('touch').hidden=false;mode='play';toast(S.biz.length?`${SPOTS[i][0]}에 도착했다`:'빈 땅에서 시작한다. 빛나는 발판에 올라 노점을 사라')}
+  $('placeCoord').textContent=`${f(W.spot[2],'N','S')}  ${f(W.spot[3],'E','W')}`;
+  $('hud').hidden=false;$('title').hidden=true;if(isTouch)$('touch').hidden=false;mode='play';toast(S.biz.length?`${SPOTS[i][0]}에 도착했다`:'앞의 아이템을 줍고, 뒤쪽 총포상과 자동차 매장에서 총과 차를 사라')}
 function pedCorner(p){const [i,j]=p.blk;return[(i-4)*PITCH+p.cx*26+p.off,(j-4)*PITCH+p.cz*26+p.off]}
 function spawnPed(init){for(let t=0;t<30;t++){const i=Math.random()*N|0,j=Math.random()*N|0,cx=choose([-1,1]),cz=choose([-1,1]),k=rand(-24,24),along=Math.random()<.5,x=(i-4)*PITCH+(along?k:cx*26),z=(j-4)*PITCH+(along?cz*26:k),d=Math.hypot(x-P.pos.x,z-P.pos.z);if(d<(init?12:45)||d>120)continue;
   const p=makePerson('ped',x,z);p.blk=[i,j];p.cx=cx;p.cz=cz;p.off=rand(-1,1);p.walk=rand(1.1,1.7);p.brave=Math.random()<.12;people.push(p);return}}
 const GAR=BIZ.find(b=>b.id=='garage');function parkGarage(roll){const t=S.cars.includes('sport')?'sport':S.cars.includes('truck')&&!roll?'truck':'sedan';const old=cars.find(c=>c.owned===t);if(old&&old!=car)removeCar(old);const v=makeCar(scene,t,GAR.x+.6,GAR.z-.6,0,{sedan:'#20344f',truck:'#7c2b1f',sport:'#e0401f'}[t],'owned');v.owned=t;cars.push(v);if(roll)v.roll=1.5;return v}
 const PCOL=['#8f1f1c','#c9ccce','#1d2a3f','#e9e6df','#2b2d30','#5d6d63','#a8692a','#6c7f8f'];
-function spawnTraffic(init){const s=roadSpawn(P.pos.x,P.pos.z,init?25:80,190);if(!s||cars.some(c=>Math.hypot(c.pos.x-s.x,c.pos.z-s.z)<12))return;const v=makeCar(scene,choose(['mini','sedan','sedan','truck','sport']),s.x,s.z,s.yaw,choose(PCOL),'traffic');v.way=s.way;v.cruise=rand(8,12);cars.push(v)}
+function spawnTraffic(init){const s=roadSpawn(P.pos.x,P.pos.z,init?25:80,190);if(!s||cars.some(c=>Math.hypot(c.pos.x-s.x,c.pos.z-s.z)<12))return;const v=makeCar(scene,choose(['mini','sedan','sedan','truck','sport']),s.x,s.z,s.yaw,Math.random()<.4?W.CT[10]:choose(PCOL),'traffic');v.way=s.way;v.cruise=rand(8,12);cars.push(v)}
 function removeCar(v){scene.remove(v.g);cars.splice(cars.indexOf(v),1)}
 
 /* ---------- 타이쿤 ---------- */
@@ -81,7 +81,7 @@ function makePads(){pads.forEach(p=>scene.remove(p.g));pads=[];collectPad=pad(4,
 const calcIncome=()=>{income=BIZ.reduce((s,b)=>s+(S.biz.includes(b.id)?b.inc:0),0)*(S.biz.includes('sign')?2:1)};
 function buy(b){if(S.money<b.price){if(time-(b.nag||0)>3){b.nag=time;toast(`${b.name}까지 ${fmt(b.price-S.money)} 부족`)}return}
   S.money-=b.price;S.biz.push(b.id);calcIncome();const g=buildBiz(b);g.scale.y=.01;g.grow=time;marks.push({t:1e9,tick(){const k=Math.min(1,(time-g.grow)/.7);g.scale.y=1-(1-k)**3+.01;if(k>=1){g.scale.y=1;this.t=0}}});
-  for(const c of [...people,...cars.map(v=>v)])if(!c.dead)pushOut(c.pos,1);makePads();save();tone(520,.12,.3);setTimeout(()=>tone(780,.25,.3),110);noise(.5,.5,500);toast(`${b.name} 완공${b.note?', '+b.note:''}`);if(b.id=='garage'){if(!S.cars.includes('sedan'))S.cars.push('sedan');save();setTimeout(()=>{parkGarage(true);shotSoundCar();toast('차고에서 새 차가 나왔다. E로 타라')},900)}}
+  for(const c of [...people,...cars.map(v=>v)])if(!c.dead)pushOut(c.pos,1);makePads();save();if(b.id=='armory'||b.id=='garage')relabel();tone(520,.12,.3);setTimeout(()=>tone(780,.25,.3),110);noise(.5,.5,500);toast(`${b.name} 완공${b.note?', '+b.note:''}`);if(b.id=='garage'){if(!S.cars.includes('sedan'))S.cars.push('sedan');save();setTimeout(()=>{parkGarage(true);shotSoundCar();toast('차고에서 새 차가 나왔다. E로 타라')},900)}}
 const shotSoundCar=()=>{noise(.5,.8,260);tone(70,.9,.3,120)};
 
 /* ---------- 전투 ---------- */
@@ -92,10 +92,11 @@ const BLOOD=new T.Color('#6d0c0a'),DUST=new T.Color('#a39a8c'),SPARK=new T.Color
 const tracers=[...Array(16)].map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.012,.012,1,5).rotateX(Math.PI/2).translate(0,0,.5),new T.MeshBasicMaterial({color:'#ffe2a6',transparent:true}));m.visible=false;m.t=0;scene.add(m);return m});let trI=0;
 function tracer(a,b){const m=tracers[trI++%16];m.position.copy(a);m.lookAt(b);m.scale.z=a.distanceTo(b);m.visible=true;m.t=.06}
 const cashM=new T.InstancedMesh(merge([[block(.32,.07,.15),'#5f8f4a'],[block(.07,.075,.155),'#efe6c8']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.8,emissive:'#2c5a1c',emissiveIntensity:.5}),120);cashM.frustumCulled=false;cashM.castShadow=true;scene.add(cashM);
+const cut=k=>S.biz.includes(k)?.8:1,wPrice=w=>Math.round(w.price*cut('armory')),cPrice=c=>Math.round(c.price*cut('garage'));
 const stainM=new T.InstancedMesh(new T.CircleGeometry(.55,20).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#3d0806',roughness:.35,transparent:true,opacity:.75,depthWrite:false}),60);stainM.frustumCulled=false;scene.add(stainM);
 function crime(h){if(!wanted){wanted={heat:0,t:30};policeT=1.2;toast('신고가 들어갔다. 30초만 버티면 경찰이 철수한다')}wanted.heat+=h;wanted.t=30;for(const p of people)if(p.kind=='ped'&&!p.dead&&p.pos.distanceTo(P.pos)<35&&!p.fight)p.fear=12}
 const starsOf=()=>wanted?clamp(1+Math.floor(wanted.heat/3),1,5):0;
-function hurt(c,dmg,vel,byP,hit=NECK){if(c.dead)return;c.hp-=dmg;if(c==P){hurtT=1;P.lastHit=time;noise(.4,.12,500);shake=.4;if(c.hp<=0)die(vel);return}
+function hurt(c,dmg,vel,byP,hit=NECK){if(c.dead)return;if(c==P&&S.armor>0){const a=Math.min(S.armor,dmg*.7);S.armor-=a;dmg-=a}c.hp-=dmg;if(c==P){hurtT=1;P.lastHit=time;noise(.4,.12,500);shake=.4;if(c.hp<=0)die(vel);return}
   if(byP){crime(c.kind=='cop'?1.3:.6);if(c.brave&&!c.fear)c.fight=true;else c.fear=14;$('cross').classList.add('hit');setTimeout(()=>$('cross').classList.remove('hit'),120)}
   if(c.hp<=0){startRagdoll(c,vel,hit);c.gone=30;c.stain=2;if(byP){S.kills++;crime(c.kind=='cop'?1.6:.9)}const m=c.kind=='cop'?rand(60,140):rand(15,70);cash.push({p:c.pos.clone().add(V(rand(-.7,.7),0,rand(-.7,.7))),v:Math.round(m),t:60})}}
 function die(vel){if(dead)return;dead=true;if(car)exitCar();startRagdoll(P,vel||V(),NECK);const loss=Math.floor(S.money*.1);S.money-=loss;save();if(wanted)wanted.t=Math.min(wanted.t,6);setTimeout(()=>{$('deadText').textContent=`병원비로 ${fmt(loss)}를 냈다. 사업과 무기는 그대로 남는다.`;$('dead').hidden=false;unlock()},2300)}
@@ -121,8 +122,28 @@ function hudWeapon(){const w=WEAPONS[P.weapon];$('weapon').textContent=car?`${ca
 /* ---------- 차 타기 ---------- */
 /* 건물 안: 계산대, 엘리베이터 */
 const near=(l,r,y)=>l.find(q=>Math.hypot(q.x-P.pos.x,q.z-P.pos.z)<r&&(y==null||Math.abs(y(q)-P.pos.y)<1.2)),fade=f=>{$('fade').style.opacity=1;setTimeout(()=>{f();$('fade').style.opacity=0},240)};
-function place(){if(car||dead)return null;let q=near(registers,1.7,()=>.15);if(q&&!(q.used>time))return{t:'계산대 털기',f(){q.used=time+90;S.money+=q.cash;crime(2);toast(`계산대에서 +${fmt(q.cash)}`);tone(1100,.15,.25);save()}};
+function buyW(w){if(S.weapons.includes(w.id)){if(!car){reload=0;setWeapon(WEAPONS.indexOf(w))}return true}if(S.money<wPrice(w)){toast(`${w.name}: ${fmt(wPrice(w)-S.money)} 부족`);return false}S.money-=wPrice(w);S.weapons.push(w.id);tone(620,.15,.3);if(!car){reload=0;setWeapon(WEAPONS.indexOf(w))}save();toast(`${w.name}을(를) 샀다`);return true}
+function buyC(id){const c=CARS[id];if(!S.cars.includes(id)){if(S.money<cPrice(c)){toast(`${c.name}: ${fmt(cPrice(c)-S.money)} 부족`);return false}S.money-=cPrice(c);S.cars.push(id);tone(620,.15,.3);save()}deliver(id);return true}
+function buyI(id){const o=ITEMS[id];if(id=='armor'&&S.armor>=100){toast('이미 새 방탄조끼를 입고 있다');return false}if(S.money<o.price){toast(`${o.name}: ${fmt(o.price-S.money)} 부족`);return false}S.money-=o.price;if(id=='med')S.med++;else S.armor=100;tone(620,.15,.3);save();toast(`${o.name}을(를) 샀다`);return true}
+function useMed(){if(dead||S.med<1||P.hp>=100){toast(S.med<1?'구급상자가 없다':'체력이 가득하다');return}S.med--;P.hp=Math.min(100,P.hp+60);tone(520,.2,.25,900);save();toast('체력을 회복했다')}
+const PGEO={med:merge([[block(.5,.34,.2),'#f1efe9'],[block(.3,.08,.21),'#cf2a1c'],[block(.08,.26,.21),'#cf2a1c'],[block(.18,.05,.05,0,.2,0),'#333']]),armor:merge([[block(.44,.5,.2),'#26303a'],[block(.1,.16,.18,.14,.32,0),'#26303a'],[block(.1,.16,.18,-.14,.32,0),'#26303a'],[block(.3,.1,.21,0,-.08,0),'#46525e']]),cash:merge([[block(.46,.3,.16),'#5b4027'],[block(.5,.04,.18,0,.05,0),'#c9a13c'],[block(.16,.05,.05,0,.19,0),'#2a1c10']])},PMAT=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:'#ffffff',emissiveIntensity:.06});
+let picks=[],props=[];
+function stock(){props.forEach(o=>scene.remove(o));props=[];picks=[];const add=o=>{scene.add(o);props.push(o);return o};
+  for(const d of displays){if(d.kind=='c'){const v=makeCar(scene,d.id,d.x,d.z,.6,{mini:'#d9b13b',sedan:'#20344f',truck:'#7c2b1f',sport:'#e0401f'}[d.id],'show');v.pos.y=d.y;syncCar(v,0);props.push(v.g)}
+    else if(d.kind=='i'){const m=add(new T.Mesh(PGEO[d.id],PMAT));m.position.set(d.x,d.y,d.z);m.rotation.y=Math.PI}
+    else{const m=add(new T.Mesh(PARTS[d.id],PMAT));m.position.set(d.x-.2,d.y,d.z);m.rotation.y=Math.PI/2;m.scale.setScalar(1.25)}
+    const o=d.kind=='c'?CARS[d.id]:d.kind=='w'?WEAPONS.find(w=>w.id==d.id):ITEMS[d.id],own=d.kind=='w'?S.weapons.includes(d.id):d.kind=='c'&&S.cars.includes(d.id),pr=d.kind=='w'?wPrice(o):d.kind=='c'?cPrice(o):o.price,l=add(label(o.name,own?'보유 중':fmt(pr),'#a5e27a')),k=d.kind=='c'?1:.38;l.scale.multiplyScalar(k);l.position.set(d.x,d.kind=='c'?2.9:d.y+.62,d.z)}
+  for(const [t,s,x,y] of [['총포상','총과 아이템',-14,7],['자동차 매장','차 사는 곳',12.5,7]]){const l=add(label(t,s,'#ffb199'));l.scale.multiplyScalar(2);l.material.depthTest=false;l.position.set(x,y,49)}
+  const T0=['med','cash','bat','cash','med','armor','cash','pistol'],put=(t,x,z)=>{const m=add(new T.Mesh(PGEO[t]||PARTS[t],PMAT)),r=new T.Mesh(new T.RingGeometry(.42,.52,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:t=='cash'?'#a5e27a':t=='med'?'#ff6a50':'#7fc4ff',transparent:true,opacity:.8}));r.userData.noAO=true;add(r);r.position.set(x,.2,z);picks.push({t,x,z,m,r,off:0})};
+  put('bat',-2,16);put('med',0,14.5);put('cash',-4,14.5);for(let i=0;i<44;i++){const a=(Math.random()*N|0)-4,b=(Math.random()*N|0)-4,k=rand(-23,23),h=Math.random()<.5,s=choose([-24.6,24.6]);put(T0[i%8],a*PITCH+(h?k:s),b*PITCH+(h?s:k))}}
+function pickups(dt){for(const p of picks){if(p.off>time){p.m.visible=p.r.visible=false;continue}const d=Math.hypot(p.x-P.pos.x,p.z-P.pos.z);p.m.visible=p.r.visible=d<90;if(d>90)continue;p.m.position.set(p.x,.75+Math.sin(time*2.4+p.x)*.08,p.z);p.m.rotation.y=time*1.5;
+  if(d<1.2&&!car&&!dead&&P.pos.y<1.5){p.off=time+75;tone(880,.08,.2);setTimeout(()=>tone(1320,.12,.2),60);if(p.t=='med'){S.med++;toast('구급상자 획득. H로 사용')}else if(p.t=='armor'){S.armor=100;toast('방탄조끼를 입었다')}else if(p.t=='cash'){const v=Math.round(rand(30,120));S.money+=v;toast(`돈가방 +${fmt(v)}`)}else if(S.weapons.includes(p.t)){S.money+=25;toast('이미 있는 무기라 $25에 팔았다')}else{S.weapons.push(p.t);reload=0;setWeapon(WEAPONS.findIndex(w=>w.id==p.t));toast(`${WEAPONS[P.weapon].name} 획득`)}save()}}}
+function place(){if(car||dead)return null;const ds=displays.filter(d=>P.pos.y<1.5&&Math.hypot(d.x-P.pos.x,d.z-P.pos.z)<(d.kind=='c'?4:1.75)).sort((a,b)=>Math.hypot(a.x-P.pos.x,a.z-P.pos.z)-Math.hypot(b.x-P.pos.x,b.z-P.pos.z))[0];
+  if(ds){const o=ds.kind=='c'?CARS[ds.id]:ds.kind=='w'?WEAPONS.find(w=>w.id==ds.id):ITEMS[ds.id],own=ds.kind=='w'?S.weapons.includes(ds.id):ds.kind=='c'&&S.cars.includes(ds.id),pr=ds.kind=='w'?wPrice(o):ds.kind=='c'?cPrice(o):o.price;return{t:own?`${o.name} ${ds.kind=='c'?'부르기':'들기'}`:`${o.name} 사기 ${fmt(pr)}`,f(){const ok=ds.kind=='w'?buyW(o):ds.kind=='c'?buyC(ds.id):buyI(ds.id);if(ok&&!own&&ds.kind!='i')relabel()}}}
+  const mine=near(registers.filter(r=>r.own),1.7,()=>.15);if(mine)return{t:`내 가게: 수익 받기 ${fmt(S.bank)}`,f(){const m=Math.floor(S.bank);S.money+=m;S.bank-=m;tone(990,.1,.2);toast(`내 가게에서 +${fmt(m)}`);save()}};
+  let q=near(registers.filter(r=>!r.own),1.7,()=>.15);if(q&&!(q.used>time))return{t:'계산대 털기',f(){q.used=time+90;S.money+=q.cash;crime(2);toast(`계산대에서 +${fmt(q.cash)}`);tone(1100,.15,.25);save()}};
   q=near(lifts,1.3,()=>.15);if(q)return{t:'엘리베이터로 옥상 가기',f(){fade(()=>{P.pos.set(q.rx,q.y,q.rz);P.spd=0;tone(660,.3,.2)})}};q=lifts.find(l=>Math.hypot(l.rx-P.pos.x,l.rz-P.pos.z)<1.6&&Math.abs(l.y-P.pos.y)<1.5);if(q)return{t:'엘리베이터로 내려가기',f(){fade(()=>{P.pos.set(q.x,.15,q.z);P.spd=0;tone(520,.3,.2)})}};return null}
+function relabel(){const keep=picks.map(p=>[p.x,p.z,p.off]);stock();picks.forEach((p,i)=>{if(i<3)p.off=keep[i][2]})}
 function useKey(){if(car){exitCar();return}const p=place();p?p.f():enterCar()}
 function clerks(){for(const r of registers){const d=Math.hypot(r.x-P.pos.x,r.z-P.pos.z);if(d<26&&!r.staff){r.staff=true;const p=makePerson('ped',r.cx,r.cz);p.pos.y=.15;p.yaw=p.py=r.yaw;p.still=true;p.walk=1.3;p.blk=[4,4];p.cx=p.cz=1;p.off=0;people.push(p)}else if(d>140)r.staff=false}}
 function nearCar(){let b=null,bd=3.6;for(const v of cars){const d=Math.hypot(v.pos.x-P.pos.x,v.pos.z-P.pos.z);if(d<bd){bd=d;b=v}}return b}
@@ -176,7 +197,7 @@ $('view').addEventListener('mousedown',e=>{if(!active()||isTouch)return;if(!docu
 addEventListener('mouseup',e=>{if(e.button==0)mouse.l=false;if(e.button==2)mouse.r=false});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(active()&&!car)cycle(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(mode!='play'||e.repeat)return;if(e.code=='Escape'){if(!$('shop').hidden)shop(false);else if(noLock&&!dead)setPause(!paused);return}if(e.code=='KeyB'&&!dead&&!paused){shop($('shop').hidden);return}if(!active())return;keys[e.code]=true;if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
-  if(e.code=='KeyE'||e.code=='KeyF')useKey();if(e.code=='KeyR')startReload();if(/^Digit[1-6]$/.test(e.code)&&!car)setWeapon(e.code.slice(5)-1)});
+  if(e.code=='KeyE'||e.code=='KeyF')useKey();if(e.code=='KeyR')startReload();if(e.code=='KeyH')useMed();if(/^Digit[1-6]$/.test(e.code)&&!car)setWeapon(e.code.slice(5)-1)});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false});
 const stick={x:0,y:0};
 if(isTouch){const sk=$('stick'),kn=sk.firstElementChild,mv=e=>{const r=sk.getBoundingClientRect();let x=(e.clientX-r.left-65)/50,y=(e.clientY-r.top-65)/50;const l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;kn.style.transform=`translate(${stick.x*40}px,${stick.y*40}px)`};
@@ -189,9 +210,9 @@ let tab='w';
 function shop(v){$('shop').hidden=!v;for(const k in keys)keys[k]=false;if(v){unlock();drawShop()}else lockTry()}
 function drawShop(){$('shopMoney').textContent=fmt(S.money);document.querySelectorAll('#shop nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));const el=$('items');el.textContent='';
   const card=(n,d,btn,dis,fn)=>{const c=document.createElement('div');c.className='it';const b=document.createElement('b'),s=document.createElement('span'),k=document.createElement('button');b.textContent=n;s.textContent=d;k.textContent=btn;k.disabled=dis;k.onclick=fn;c.append(b,s,k);el.append(c)};
-  const locked=o=>o.need&&!S.biz.includes(o.need);
-  if(tab=='w')WEAPONS.forEach((w,i)=>{const own=S.weapons.includes(w.id);card(w.name,w.desc,own?(P.weapon==i?'들고 있음':'들기'):locked(w)?'무기고 필요':fmt(w.price),own?P.weapon==i||!!car:locked(w)||S.money<w.price,()=>{if(!own){S.money-=w.price;S.weapons.push(w.id);tone(620,.15,.3)}if(!car){reload=0;setWeapon(i)}save();drawShop()})});
-  if(tab=='c')Object.entries(CARS).filter(([,c])=>c.price).forEach(([id,c])=>{const own=S.cars.includes(id);card(c.name,c.desc,own?'가까운 길로 부르기':locked(c)?'차고 필요':fmt(c.price),(!own&&(locked(c)||S.money<c.price))||(car&&car.owned==id),()=>{if(!own){S.money-=c.price;S.cars.push(id);tone(620,.15,.3)}save();shop(false);deliver(id)})});
+  if(tab=='i')Object.entries(ITEMS).forEach(([id,o])=>card(o.name,o.desc+(id=='med'?` 지금 ${S.med}개.`:` 지금 ${Math.ceil(S.armor)}%.`),fmt(o.price),S.money<o.price||(id=='armor'&&S.armor>=100),()=>{buyI(id);drawShop()}));
+  if(tab=='w')WEAPONS.forEach((w,i)=>{const own=S.weapons.includes(w.id);card(w.name,w.desc,own?(P.weapon==i?'들고 있음':'들기'):fmt(wPrice(w)),own?P.weapon==i||!!car:S.money<wPrice(w),()=>{buyW(w);relabel();drawShop()})});
+  if(tab=='c')Object.entries(CARS).filter(([,c])=>c.price).forEach(([id,c])=>{const own=S.cars.includes(id);card(c.name,c.desc,own?'가까운 길로 부르기':fmt(cPrice(c)),(!own&&S.money<cPrice(c))||(car&&car.owned==id),()=>{shop(false);buyC(id);relabel()})});
   if(tab=='m'){card('지구 아무 데나','사업, 무기, 차를 모두 가지고 새로운 도시로 떠난다.',wanted?'수배 중에는 불가':'떠나기',!!wanted,()=>{shop(false);travel()});card('기록',`지금까지 쓰러뜨린 사람 ${S.kills}명, 사업 ${S.biz.length}/${BIZ.length}개, 초당 수익 ${fmt(income)}`,'게임은 자동 저장됨',true)}}
 $('shopClose').onclick=()=>shop(false);document.querySelectorAll('#shop nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;drawShop()});
 function travel(){let i;do i=Math.random()*SPOTS.length|0;while(SPOTS[i]==W.spot);const w=P.weapon;startWorld(i);P.weapon=w;hudWeapon()}
@@ -221,7 +242,8 @@ function camera(dt){if(!P)return;const d=camDir();
 const mc=$('map').getContext('2d');
 function minimap(){const c=mc,k=1.5,w=360;c.save();c.clearRect(0,0,w,w);c.beginPath();c.arc(180,180,180,0,7);c.clip();c.fillStyle='#4a4744';c.fillRect(0,0,w,w);c.translate(180,180);c.rotate(yaw+Math.PI);const X=x=>(x-P.pos.x)*k,Y=z=>(z-P.pos.z)*k;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i-4)*PITCH,z=(j-4)*PITCH;if(Math.hypot(x-P.pos.x,z-P.pos.z)>180)continue;c.fillStyle=i==4&&j==4?'#a5e27a':'#8d867c';c.fillRect(X(x-28),Y(z-28),56*k,56*k);c.fillStyle='#5f5953';if(i!=4||j!=4)for(const s of cells[i*N+j])c.fillRect(X(s.x0),Y(s.z0),(s.x1-s.x0)*k,(s.z1-s.z0)*k)}
-  const dot=(p,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(p.x),Y(p.z),r,0,7);c.fill()};for(const v of cars)if(v!=car)dot(v.pos,v.role=='police'?(time*4%2<1?'#ff3b30':'#4a7dff'):v.owned?'#ffb199':'#e8e2d8',v.role=='police'||v.owned?9:5);for(const p of people)if(p.kind=='cop'&&!p.dead)dot(p.pos,'#4a7dff',6);for(const m of cash)dot(m.p,'#a5e27a',5);
+  const dot=(p,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(p.x),Y(p.z),r,0,7);c.fill()};for(const v of cars)if(v!=car)dot(v.pos,v.role=='police'?(time*4%2<1?'#ff3b30':'#4a7dff'):v.owned?'#ffb199':'#e8e2d8',v.role=='police'||v.owned?9:5);for(const p of people)if(p.kind=='cop'&&!p.dead)dot(p.pos,'#4a7dff',6);for(const m of cash)dot(m.p,'#a5e27a',5);for(const p of picks)if(!(p.off>time))dot({x:p.x,z:p.z},p.t=='cash'?'#a5e27a':'#ff9a80',4);
+  c.font='700 22px sans-serif';c.textAlign='center';for(const [x,t] of [[-14,'총'],[12.5,'차']]){const dx=x-P.pos.x,dz=52-P.pos.z,l=Math.hypot(dx,dz)*k,q=Math.min(1,150/l);c.save();c.translate(dx*k*q,dz*k*q);c.rotate(-yaw-Math.PI);c.fillStyle='#ff4a2e';c.beginPath();c.arc(0,0,17,0,7);c.fill();c.fillStyle='#fff';c.fillText(t,0,8);c.restore()}
   c.restore();c.fillStyle='#ff4a2e';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(180,166);c.lineTo(191,192);c.lineTo(180,186);c.lineTo(169,192);c.closePath();c.fill();c.stroke()}
 const O=new T.Object3D();let hudT=0,slow=0;
 function update(dt){time+=dt;cool-=dt;if(reload>0){reload-=dt;if(reload<=0){const w=WEAPONS[P.weapon];ammo[w.id]=w.mag;noise(.3,.05,3500,'highpass')}}
@@ -237,6 +259,7 @@ function update(dt){time+=dt;cool-=dt;if(reload>0){reload-=dt;if(reload<=0){cons
   parts=parts.filter(p=>{p.t-=dt;p.v.y-=9*dt;p.p.addScaledVector(p.v,dt);return p.t>0&&p.p.y>0});pg.count=parts.length;parts.forEach((p,i)=>{O.position.copy(p.p);O.scale.setScalar(Math.min(1,p.t*3));O.rotation.set(0,0,0);O.updateMatrix();pg.setMatrixAt(i,O.matrix);pg.setColorAt(i,p.col)});pg.instanceMatrix.needsUpdate=true;if(pg.instanceColor)pg.instanceColor.needsUpdate=true;
   for(const t of tracers)if(t.visible&&(t.t-=dt)<=0)t.visible=false;flash.intensity*=Math.exp(-dt*28);
   marks=marks.filter(m=>{m.tick();return m.t>0});
+  pickups(dt);
   // 타이쿤
   S.bank+=income*dt;const onPad=q=>!car&&!dead&&Math.hypot(q.x-P.pos.x,q.z-P.pos.z)<1.3;for(const q of [...pads]){q.g.children[2].position.y=2.6+Math.sin(time*2+q.x)*.08;if(onPad(q)){if(q.b){buy(q.b);break}else if(S.bank>=1){const m=Math.floor(S.bank);S.money+=m;S.bank-=m;if(m>=5||time-(q.t||0)>2){q.t=time;tone(990,.1,.2);toast(`금고에서 +${fmt(m)}`)}save()}}}
   if(!dead&&time-(P.lastHit||-9)>6)P.hp=Math.min(100,P.hp+dt*7);
@@ -249,7 +272,8 @@ function update(dt){time+=dt;cool-=dt;if(reload>0){reload-=dt;if(reload<=0){cons
   if(W.snow){const a=W.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*(1.3+i%5*.2);if(y<0)y+=30;a.setY(i,y)}a.needsUpdate=true;W.snow.position.set(Math.round(cam.position.x/10)*10,0,Math.round(cam.position.z/10)*10)}
   if(AC){engine.g.gain.value=car&&!dead?.12:0;if(car)engine.o.frequency.value=45+Math.abs(car.spd)%16*5+Math.abs(car.spd)*1.5;const nearP=cars.reduce((m,v)=>v.role=='police'?Math.min(m,v.pos.distanceTo(P.pos)):m,999);siren.g.gain.value=nearP<150?.14*(1-nearP/150):0;siren.o.frequency.value=850+350*Math.sin(time*4)}
   if((hudT-=dt)<=0){hudT=.08;hud()}toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');hurtT=Math.max(0,hurtT-dt*1.6);$('hurt').style.opacity=Math.max(hurtT,P.hp<30?.5:0)}
-let hudS=0;function hud(){$('money').textContent=fmt(S.money);$('income').textContent=income?`초당 +${fmt(income)}, 금고 ${fmt(S.bank)}`:'수익 없음';$('hpbar').firstElementChild.style.width=Math.max(0,P.hp)+'%';hudWeapon();
+let barS='';function bar(){if(isTouch)return;const s=JSON.stringify([S.weapons,P.weapon,S.med,Math.ceil(S.armor),S.biz.length]);if(s==barS)return;barS=s;const b=$('bar');b.textContent='';const add=(t,u,c)=>{const e=document.createElement('span'),m=document.createElement('small');e.textContent=t;m.textContent=u;e.append(m);e.className=c;b.append(e)};WEAPONS.forEach((w,i)=>{const o=S.weapons.includes(w.id);add(`${i+1} ${w.name}`,o?'보유':fmt(wPrice(w)),P.weapon==i?'on':o?'':'no')});add('H 구급상자',`${S.med}개`,'');add('방탄조끼',S.armor>0?Math.ceil(S.armor)+'%':'없음','');add('B 상점','총, 차, 아이템','buy')}
+let hudS=0;function hud(){$('money').textContent=fmt(S.money);$('income').textContent=income?`초당 +${fmt(income)}, 금고 ${fmt(S.bank)}`:'수익 없음';$('hpbar').firstElementChild.style.width=Math.max(0,P.hp)+'%';hudWeapon();bar();
   $('wanted').hidden=!wanted;if(wanted){const s=starsOf();$('stars').textContent='★'.repeat(s)+'☆'.repeat(5-s);$('wbar').firstElementChild.style.width=wanted.t/30*100+'%';$('wtext').textContent=`경찰 철수까지 ${Math.ceil(wanted.t)}초`}
   $('cross').hidden=!!car||dead;let h='';if(!dead){if(car)h='';else{const pl=place(),v=nearCar();if(pl)h=(isTouch?'탑승: ':'E: ')+pl.t;else if(v)h=(isTouch?'탑승: ':'E: ')+(v.owned||v.role=='parked'?'타기':'차 훔치기')+` (${v.c.name})`}}$('hint').textContent=h;minimap();clerks();if(++hudS%60==0)save()}
 let last=0,avg=16,ft=0;

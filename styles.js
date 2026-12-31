@@ -32,3 +32,36 @@ au:{walls:[['plaster','#dcc295',0],['redbrick','#b57a5a',0],['concrete','#8fb0c0
 out:{walls:[['plaster','#d98d5f',1],['wood','#b98f6a',0],['plaster','#e4c69a',1],['plaster','#c77650',0]],signs:['PUB','STORE','CAFE','BANK','MOTEL'],sc:['#8f2f1c','#1c6068','#d59a26'],mark:'rock',back:'mesa',roof:'tin'},
 hi:{walls:[['plaster','#f0e4cc',1],['concrete','#a4c4c8',2],['plaster','#9cc7bd',0],['plaster','#edbd9d',1]],signs:['SURF','ALOHA CAFE','POKE','BOOKS','HOTEL','BAR'],sc:['#e0592c','#12807f','#d99b20'],mark:'lighthouse',back:'peak',roof:'flat'}};
 const REGION=['kr','kr','jp','jp','cn','mn','th','sea','sea','in','np','uz','gulf','gulf','eg','ma','af','af','cape','af','tr','gr','it','fr','uk','nordic','ru','ru','us','us','usd','ak','mx','cu','mx','br','mx','nordic','au','out','au','hi','nordic'];
+
+// 도시 구조, 하늘, 도로, 땅, 거리 장식: [구조, 하늘, 도로질감, 도로색, 중앙선, 인도질감, 인도색, 본거지땅, 땅색, 장식, 택시색]
+const CITY={
+kr:['tower','sunset','asphalt','#ffffff','#e0a92e','pave','#c6cfdb','pave','#aeb8c6','neon','#e07a1f'],
+jp:['dense','night','asphalt','#d8dce6','#f0f0ea','pave','#d5d2cc','cobble','#b9b4aa','lantern','#1f6b4c'],
+cn:['tower','night','asphalt','#ffffff','#e0a92e','pave','#d9c3b4','pave','#c98a78','lantern','#d8b11c'],
+mn:['low','clear','sand','#a8987c',0,'sand','#cdbb96','grass','#d8c88c','yurt','#7f8a93'],
+th:['dense','sunset','asphalt','#ffffff','#e0a92e','redbrick','#e0b09c','grass','#b7d08a','stall','#e0488f'],
+sea:['low','cloudy','asphalt','#d8cfc2','#f0f0ea','pave','#cfc6b2','grass','#a4cc7c','stall','#2f86c9'],
+in:['old','low','sand','#b98f6c',0,'redbrick','#d9a184','sand','#cf8a5e','bunting','#e0b11c'],
+np:['old','clear','cobble','#b8a896',0,'cobble','#c9b8a4','redbrick','#d09a84','bunting','#f0f0ea'],
+uz:['old','clear','asphalt','#cfc4ae','#f0f0ea','sandstone','#f0deb4','pave','#7fc0cc','fountain','#f0f0ea'],
+gulf:['tower','clear','asphalt','#d9cfba','#f0f0ea','sandstone','#fbeccb','sand','#ffe6b4','fountain','#e8dcc0'],
+eg:['old','clear','sand','#d8b680',0,'sand','#f0d49c','sand','#f4d59a','stall','#f0f0ea'],
+ma:['old','sunset','cobble','#d29a78',0,'redbrick','#e6a27c','sand','#e09a6c','stall','#c2502c'],
+af:['low','clear','sand','#c98d62',0,'sand','#dba77c','sand','#d79a6c','stall','#e0b11c'],
+cape:['low','cloudy','asphalt','#ffffff','#f0f0ea','pave','#dcd6c6','grass','#b4c87c','flower','#f0f0ea'],
+tr:['euro','sunset','cobble','#a59a90',0,'pave','#dccbb4','cobble','#cdbba6','stall','#e8b414'],
+gr:['village','clear','cobble','#e2dccf',0,'pave','#f4f0e6','sandstone','#f6ecd4','flower','#e8c81c'],
+it:['euro','low','cobble','#8f857c',0,'cobble','#cbb79c','cobble','#d8bf9c','fountain','#f0f0ea'],
+fr:['euro','cloudy','asphalt','#e2e6ec','#f0f0ea','pave','#e6dcc8','grass','#9cbc74','hedge','#17181a'],
+uk:['euro','overcast','asphalt','#c9ced4','#f0f0ea','pave','#b4b6b8','grass','#88ac68','hedge','#17181a'],
+nordic:['village','overcast','asphalt','#aab2ba','#f0f0ea','snow','#eef3f7','snow','#ffffff','snowpile','#f0f0ea'],
+ru:['mix','night','asphalt','#9aa2ac','#f0f0ea','snow','#dfe6ee','snow','#f2f6fa','snowpile','#e0b11c'],
+us:['tower','low','asphalt','#e8e8ea','#e0a92e','pave','#c9c9c6','concrete','#c4c8cc','neon','#f2b40c'],
+usd:['low','sunset','asphalt','#d8b898','#e0a92e','sand','#e2b182','sand','#e0a878','rocks','#f0f0ea'],
+ak:['village','overcast','asphalt','#9ba4ac','#e0a92e','snow','#e2e9ee','wood','#b08c6c','logs','#f0f0ea'],
+mx:['old','clear','cobble','#b29a86',0,'pave','#e8cba4','redbrick','#e8a884','bunting','#d8366c'],
+cu:['euro','cloudy','asphalt','#d2c8bc',0,'pave','#e4d4ba','pave','#e8dcc4','stall','#2fb0b8'],
+br:['dense','clear','asphalt','#e2ded6','#e0a92e','cobble','#f0ece2','grass','#94c870','flower','#e8c81c'],
+au:['village','clear','asphalt','#d8d4cc','#f0f0ea','grass','#b8c878','grass','#a8c468','surf','#f0f0ea'],
+out:['low','sunset','sand','#c67a52',0,'sand','#d8936a','sand','#d2855a','rocks','#e0a878'],
+hi:['low','cloudy','asphalt','#d6d2ca','#e0a92e','sand','#fff0cc','sand','#fff0cc','surf','#f0f0ea']};

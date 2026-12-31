@@ -6,7 +6,7 @@
 <meta name="claude:search" content="좌표 불명 (Unknown Coordinates): an original 3D open-world crime tycoon game in Korean. Spin a globe, spawn at a random place on Earth, explore a country-styled city with enterable buildings, evade police for 30 seconds, and spend money on businesses, weapons and cars. Third-person action sandbox with ragdoll physics.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="view" aria-label="게임 화면"></canvas>
@@ -17,7 +17,7 @@
   <div id="cash"><b id="money">$0</b><span id="income"></span></div>
   <div id="wanted" hidden><div id="stars"></div><div id="wbar"><i></i></div><span id="wtext"></span></div>
   <div id="status"><div id="hpbar"><i></i></div><div id="weapon"></div></div>
-  <div id="cross"></div>
+  <div id="bar"></div><div id="cross"></div>
   <div id="hint"></div>
   <div id="toast" role="status"></div>
   <div id="hurt"></div><div id="fade"></div>
@@ -31,13 +31,13 @@
 <section id="title">
   <div class="copy">
     <h1>좌표 불명</h1>
-    <p>지구 어딘가에 떨어진다. 가진 건 100달러와 빈 땅 하나. 사업을 키우고, 무기와 차를 사고, 경찰을 30초만 따돌려라.</p>
+    <p>지구 어딘가에 떨어진다. 가진 건 300달러와 빈 땅 하나. 사업을 키우고, 무기와 차를 사고, 경찰을 30초만 따돌려라.</p>
     <div class="row"><button class="go" id="goRandom" disabled>불러오는 중</button><button id="wipe">처음부터 다시</button></div>
     <p class="small" id="pick">지구본의 점을 눌러 직접 고를 수도 있습니다.</p>
     <dl>
       <div><dt>W A S D</dt><dd>이동·운전</dd></div><div><dt>Shift</dt><dd>달리기</dd></div><div><dt>Space</dt><dd>점프·핸드브레이크</dd></div>
       <div><dt>왼쪽 클릭</dt><dd>공격</dd></div><div><dt>오른쪽 클릭</dt><dd>조준</dd></div><div><dt>R</dt><dd>재장전</dd></div>
-      <div><dt>E</dt><dd>차·계산대·엘리베이터</dd></div><div><dt>1–6 · 휠</dt><dd>무기 바꾸기</dd></div><div><dt>B</dt><dd>상점</dd></div>
+      <div><dt>E</dt><dd>차·계산대·엘리베이터</dd></div><div><dt>1–6 · 휠</dt><dd>무기 바꾸기</dd></div><div><dt>B / H</dt><dd>상점 / 구급상자</dd></div>
     </dl>
   </div>
 </section>
@@ -45,7 +45,7 @@
 <section id="shop" class="panel" hidden>
   <div class="box">
     <header><h2>상점</h2><b id="shopMoney"></b><button id="shopClose">닫기 (B)</button></header>
-    <nav><button data-t="w" class="on">무기</button><button data-t="c">자동차</button><button data-t="m">이동</button></nav>
+    <nav><button data-t="w" class="on">무기</button><button data-t="c">자동차</button><button data-t="i">아이템</button><button data-t="m">이동</button></nav>
     <div id="items"></div>
   </div>
 </section>
@@ -62,7 +62,7 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 window.THREE={...THREE_,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass};
-for(const f of ['data','styles','body','world','cars','game'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'.js';s.onload=ok;s.onerror=no;document.body.append(s)});
+for(const f of ['data','styles','body','world','cars','game'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'.js?v=4';s.onload=ok;s.onerror=no;document.body.append(s)});
 </script>
 </body>
 </html>
